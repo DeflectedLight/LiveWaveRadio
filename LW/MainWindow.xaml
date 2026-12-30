@@ -76,18 +76,8 @@
    <Button DockPanel.Dock="Left" Style="{StaticResource Tile}" Background="{DynamicResource Accent}" Width="52" Height="52" Margin="80,0,16,0" Click="Toggle" ToolTip="Play or stop">
     <Path x:Name="Icon" Data="M0,0 L16,9 L0,18 Z" Fill="{DynamicResource OnAccent}"/>
    </Button>
-   <Button DockPanel.Dock="Right" Width="44" Height="44" Margin="0,0,40,0" Click="ShowSettings" ToolTip="Settings" Cursor="Hand">
-    <Button.Template><ControlTemplate TargetType="Button">
-     <Grid Background="Transparent">
-      <Ellipse x:Name="ring" Stroke="{DynamicResource Fg}" StrokeThickness="2"/>
-      <TextBlock x:Name="glyph" Text="&#xE713;" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource Fg}" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-     </Grid>
-     <ControlTemplate.Triggers>
-      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ring" Property="Fill" Value="#55808080"/></Trigger>
-      <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="ring" Property="StrokeThickness" Value="4"/></Trigger>
-      <Trigger Property="IsPressed" Value="True"><Setter TargetName="ring" Property="Fill" Value="White"/><Setter TargetName="glyph" Property="Foreground" Value="Black"/></Trigger>
-     </ControlTemplate.Triggers>
-    </ControlTemplate></Button.Template>
+   <Button DockPanel.Dock="Right" Style="{StaticResource Circle}" Foreground="{DynamicResource Fg}" Margin="0,0,40,0" Click="ShowSettings" ToolTip="Settings">
+    <Button.Tag><ImageBrush ImageSource="/Assets/gear.png"/></Button.Tag>
    </Button>
    <StackPanel VerticalAlignment="Center">
     <TextBlock x:Name="NowName" Text="Nothing playing" FontSize="20" TextTrimming="CharacterEllipsis"/>
@@ -98,7 +88,7 @@
   <Grid x:Name="Overlay" Grid.RowSpan="3" Background="#B3000000" Visibility="Collapsed">
    <Border Background="{DynamicResource Accent}" TextElement.Foreground="{DynamicResource OnAccent}" VerticalAlignment="Center" Padding="80,24">
     <Border.Resources>
-     <!-- white 2px outline, no fill, for both fields and buttons -->
+    
      <Style TargetType="TextBox">
       <Setter Property="Foreground" Value="{DynamicResource OnAccent}"/>
       <Setter Property="CaretBrush" Value="{DynamicResource OnAccent}"/>
@@ -177,24 +167,13 @@
 
     <ScrollViewer x:Name="AboutPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
      <StackPanel TextElement.Foreground="{DynamicResource OnAccent}">
-      <Button Click="ShowMenu" Width="40" Height="40" Margin="30,0,0,4" HorizontalAlignment="Left" AutomationProperties.Name="Back">
-       <Button.Template>
-        <ControlTemplate TargetType="Button">
-         <Border x:Name="b" Background="Transparent">
-          <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-         </Border>
-         <ControlTemplate.Triggers>
-          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#33FFFFFF"/></Trigger>
-          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="Background" Value="#33FFFFFF"/></Trigger>
-          <Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="Background" Value="#55000000"/></Trigger>
-         </ControlTemplate.Triggers>
-        </ControlTemplate>
-       </Button.Template>
+      <Button Style="{StaticResource Circle}" Foreground="{DynamicResource OnAccent}" Margin="40,0,0,4" HorizontalAlignment="Left" Click="ShowMenu" AutomationProperties.Name="Back">
+       <Button.Tag><ImageBrush ImageSource="/Assets/back.png"/></Button.Tag>
       </Button>
       <StackPanel Margin="40,8,32,24">
        <TextBlock Text="About" FontSize="30" FontWeight="Light" Margin="0,0,0,24"/>
        <TextBlock Text="LiveWave" FontSize="20"/>
-       <TextBlock Text="Version 1.0.0" Opacity=".8" Margin="0,0,0,16"/>
+       <TextBlock Text="Version 1.0.1" Opacity=".8" Margin="0,0,0,16"/>
        <TextBlock TextWrapping="Wrap" Text="a Modern UI Internet Radio Player in .NET"/>
        <TextBlock TextWrapping="Wrap" Margin="0,16,0,0">Made by <Hyperlink NavigateUri="https://github.com/DeflectedLight" RequestNavigate="OpenLink" Foreground="{DynamicResource OnAccent}">DeflectedLight</Hyperlink></TextBlock>
        <TextBlock TextWrapping="Wrap" Margin="0,16,0,0" Text="Audio playback by LibVLC (VideoLAN)."/>
