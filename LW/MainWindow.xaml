@@ -175,7 +175,6 @@
     <Button Content="About" Click="ShowAbout"/>
     </StackPanel>
 
-    <!-- ABOUT PAGE: edit the texts below as you like -->
     <ScrollViewer x:Name="AboutPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
      <StackPanel TextElement.Foreground="{DynamicResource OnAccent}">
       <Button Click="ShowMenu" Width="40" Height="40" Margin="30,0,0,4" HorizontalAlignment="Left" AutomationProperties.Name="Back">
@@ -206,7 +205,6 @@
    </Border>
   </Grid>
 
-  <!-- startup splash: last child, so it covers everything -->
   <Grid x:Name="Splash" Grid.RowSpan="3" Background="{DynamicResource Accent}">
    <Image Source="/Assets/icon.png" Width="240" HorizontalAlignment="Center" VerticalAlignment="Center"/>
   </Grid>
