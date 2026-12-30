@@ -14,7 +14,6 @@ public class Station : INotifyPropertyChanged
     public event PropertyChangedEventHandler PropertyChanged;
     void Changed(string property) => PropertyChanged?.Invoke(this, new(property));
 
-    // the site a station points to, including the one inside a local playlist file
     [JsonIgnore] public string Detail
     {
         get
@@ -60,7 +59,7 @@ public class Library
     public List<Station> Stations { get; set; } = new();
     public List<Station> Recents { get; set; } = new();
     public bool Transparency { get; set; } = true;
-    public string Background { get; set; } = "";   // picture path; "" = system black/white
+    public string Background { get; set; } = "";  
 
     public static readonly string Dir = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LiveWave");
