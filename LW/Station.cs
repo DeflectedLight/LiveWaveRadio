@@ -1,5 +1,7 @@
 using System.ComponentModel;
 using System.IO;
+using System.Net;
+using System.Text.RegularExpressions;
 using System.Text.Json.Serialization;
 
 namespace LiveWave;
@@ -21,7 +23,7 @@ public class Station : INotifyPropertyChanged
             if (!Uri.TryCreate(Source, UriKind.Absolute, out var u)) return "";
             if (!u.IsFile) return u.Host;
             var ext = Path.GetExtension(Source).ToLower();
-            if (ext is ".pls" or ".m3u" or ".m3u8")
+            if (IsPlaylist(Source) || ext == ".m3u8")
                 try
                 {
                     if (Uri.TryCreate(FirstEntry(File.ReadAllText(Source)), UriKind.Absolute, out var site) && !site.IsFile)
@@ -32,13 +34,27 @@ public class Station : INotifyPropertyChanged
         }
     }
 
-    public static string PlaylistTitle(string playlist) => playlist.Split('\n').Select(l => l.Trim())
+    public static bool IsPlaylist(string path) =>
+        Path.GetExtension(path).ToLower() is ".pls" or ".m3u" or ".asx" or ".xspf";
+
+    static string Tag(string text, string pattern) =>
+        Regex.Match(text, pattern, RegexOptions.IgnoreCase | RegexOptions.Singleline) is { Success: true } m
+            ? WebUtility.HtmlDecode(m.Groups[1].Value.Trim()) : null;
+
+    public static string FirstEntry(string text) => !text.TrimStart().StartsWith('<') ? PlainEntry(text)
+        : Tag(text, @"<ref\s[^>]*?href\s*=\s*[""']([^""']+)")          // asx
+          ?? Tag(text, @"<track\b[^>]*>.*?<location>(.*?)</location>");  // xspf
+
+    public static string PlaylistTitle(string text) => !text.TrimStart().StartsWith('<') ? PlainTitle(text)
+        : Tag(text, @"<(?:entry|track)\b[^>]*>.*?<title>(.*?)</title>") ?? Tag(text, @"<title>(.*?)</title>");
+
+    static string PlainTitle(string playlist) => playlist.Split('\n').Select(l => l.Trim())
         .Select(l => l.StartsWith("Title1=", StringComparison.OrdinalIgnoreCase) ? l[7..]
                    : l.StartsWith("#EXTINF:") && l.Contains(',') ? l[(l.IndexOf(',') + 1)..] : "")
         .FirstOrDefault(l => l.Length > 0);
 
-    public static string FirstEntry(string playlist) => playlist.Split('\n').Select(l => l.Trim())
-        .Select(l => l.StartsWith("File", StringComparison.OrdinalIgnoreCase) && l.Contains('=')
+    static string PlainEntry(string playlist) => playlist.Split('\n').Select(l => l.Trim())
+        .Select(l => (l.StartsWith("File", StringComparison.OrdinalIgnoreCase) || l.StartsWith("Ref", StringComparison.OrdinalIgnoreCase)) && l.Contains('=')
                      ? l[(l.IndexOf('=') + 1)..] : l)
         .FirstOrDefault(l => l.Length > 0 && !l.StartsWith('#') && !l.StartsWith('[') &&
                              (l.Contains("://") || Path.HasExtension(l)));
@@ -59,8 +75,7 @@ public class Library
     public List<Station> Stations { get; set; } = new();
     public List<Station> Recents { get; set; } = new();
     public bool Transparency { get; set; } = true;
-    public string Background { get; set; } = "";  
-
+    public string Background { get; set; } = "";
     public static readonly string Dir = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LiveWave");
     static readonly string FilePath = Path.Combine(Dir, "library.json");
