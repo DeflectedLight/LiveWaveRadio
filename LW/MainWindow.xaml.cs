@@ -14,7 +14,7 @@ namespace LiveWave;
 
 public partial class MainWindow : Window
 {
-    static readonly string[] Audio = { ".mp3", ".aac", ".m4a", ".wma", ".wav", ".flac", ".ogg", ".opus", ".m3u8", ".pls", ".m3u" };
+    static readonly string[] Audio = { ".mp3", ".aac", ".m4a", ".wma", ".wav", ".flac", ".ogg", ".opus", ".m3u8", ".pls", ".m3u", ".asx", ".xspf" };
     static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(10) };
 
     readonly Library lib = Library.Load();
@@ -319,8 +319,7 @@ public partial class MainWindow : Window
     static async Task<Uri> Resolve(string source)
     {
         var uri = new Uri(source);
-        var ext = Path.GetExtension(uri.AbsolutePath).ToLower();
-        if (ext != ".pls" && ext != ".m3u") return uri;
+        if (!Station.IsPlaylist(uri.AbsolutePath)) return uri;
 
         var text = uri.IsFile ? await File.ReadAllTextAsync(uri.LocalPath) : await Http.GetStringAsync(uri);
         var entry = Station.FirstEntry(text) ?? throw new InvalidDataException();
@@ -361,8 +360,7 @@ public partial class MainWindow : Window
             var placeholder = s.Name == source.Host ||
                 (source.IsFile && s.Name == Path.GetFileNameWithoutExtension(source.LocalPath));
             string title = null, text = "";
-            var ext = Path.GetExtension(source.AbsolutePath).ToLower();
-            if (ext is ".pls" or ".m3u")
+            if (Station.IsPlaylist(source.AbsolutePath))
                 title = Station.PlaylistTitle(source.IsFile
                     ? await File.ReadAllTextAsync(source.LocalPath) : await Http.GetStringAsync(source));
 
