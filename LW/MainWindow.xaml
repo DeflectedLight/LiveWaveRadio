@@ -88,7 +88,7 @@
   <Grid x:Name="Overlay" Grid.RowSpan="3" Background="#B3000000" Visibility="Collapsed">
    <Border Background="{DynamicResource Accent}" TextElement.Foreground="{DynamicResource OnAccent}" VerticalAlignment="Center" Padding="80,24">
     <Border.Resources>
- 
+     
      <Style TargetType="TextBox">
       <Setter Property="Foreground" Value="{DynamicResource OnAccent}"/>
       <Setter Property="CaretBrush" Value="{DynamicResource OnAccent}"/>
@@ -165,6 +165,7 @@
     <Button Content="About" Click="ShowAbout"/>
     </StackPanel>
 
+    
     <ScrollViewer x:Name="AboutPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
      <StackPanel TextElement.Foreground="{DynamicResource OnAccent}">
       <Button Style="{StaticResource Circle}" Foreground="{DynamicResource OnAccent}" Margin="40,0,0,4" HorizontalAlignment="Left" Click="ShowMenu" AutomationProperties.Name="Back">
@@ -184,6 +185,7 @@
    </Border>
   </Grid>
 
+  
   <Grid x:Name="Splash" Grid.RowSpan="3" Background="{DynamicResource Accent}">
    <Image Source="/Assets/icon.png" Width="240" HorizontalAlignment="Center" VerticalAlignment="Center"/>
   </Grid>
