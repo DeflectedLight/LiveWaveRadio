@@ -14,7 +14,7 @@ namespace LiveWave;
 
 public partial class MainWindow : Window
 {
-    static readonly string[] Audio = { ".mp3", ".aac", ".m4a", ".wma", ".wav", ".flac", ".ogg", ".opus", ".m3u8", ".pls", ".m3u", ".asx", ".xspf" };
+    static readonly string[] Audio = {".m3u8", ".pls", ".m3u", ".asx", ".xspf"};
     static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(10) };
 
     readonly Library lib = Library.Load();
@@ -26,7 +26,7 @@ public partial class MainWindow : Window
     readonly ObservableCollection<Station> stations, recents;
     Station current;
     bool playing;
-    int request;   // ignores a slow playlist lookup after the user picks something else
+    int request; 
 
     public MainWindow()
     {
@@ -39,7 +39,6 @@ public partial class MainWindow : Window
         SystemEvents.UserPreferenceChanged += themeChanged;
         Closed += (_, _) => SystemEvents.UserPreferenceChanged -= themeChanged;
 
-        // station blocks followed by the "+" block, in one wrapping layout
         stations = new(lib.Stations);
         StationList.ItemsSource = new System.Windows.Data.CompositeCollection
         {
@@ -48,7 +47,6 @@ public partial class MainWindow : Window
         };
         RecentList.ItemsSource = recents = new(lib.Recents);
 
-        // hold the splash briefly once the window is drawn, then fade it out
         ContentRendered += async (_, _) =>
         {
             await Task.Delay(2000);
@@ -61,12 +59,11 @@ public partial class MainWindow : Window
         Root.SizeChanged += (_, _) => Pan();
         KeyDown += (_, e) => { if (e.Key == Key.Escape && Settings.IsVisible) HideSettings(this, e); };
 
-        // internet radio sends the current song inside the stream; check for it once a second
         var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         timer.Tick += (_, _) =>
         {
             if (!playing || media == null) return;
-            // old Shoutcast servers only reveal their station name to the player
+        
             var name = media.Meta(Vlc.MetadataType.Title);
             if (Uri.TryCreate(current.Source, UriKind.Absolute, out var u) && !u.IsFile && current.Name == u.Host
                 && !string.IsNullOrWhiteSpace(name) && !name.Contains("://")
@@ -85,7 +82,6 @@ public partial class MainWindow : Window
 
         foreach (var station in stations)
         {
-            // move pictures picked with earlier versions into the app's folder
             if (File.Exists(station.Image) && Path.GetDirectoryName(station.Image) != Library.Dir)
                 station.Image = Store(station.Image, "station") ?? station.Image;
             Describe(station);
@@ -109,7 +105,6 @@ public partial class MainWindow : Window
         lib.Save();
     }
 
-    // VLC raises events on its own threads; drop those from a station we already left
     void Ui(Action action)
     {
         int id = request;
@@ -122,13 +117,13 @@ public partial class MainWindow : Window
     {
         const string key = @"HKEY_CURRENT_USER\Software\Microsoft\Windows\";
         var light = Registry.GetValue(key + @"CurrentVersion\Themes\Personalize", "AppsUseLightTheme", 1) is not 0;
-        // Windows accent color is stored as ABGR; falls back to the default blue
+
         var abgr = Registry.GetValue(key + "DWM", "AccentColor", null) is int v ? v : unchecked((int)0xFFD77800);
         var accent = Color.FromRgb((byte)abgr, (byte)(abgr >> 8), (byte)(abgr >> 16));
         var picture = LoadImage(lib.Background);
         var bg = light && picture == null ? Colors.White : Colors.Black;
         var fg = Contrast(bg);
-        // a dimmed picture over black keeps the white text readable
+    
         brush = picture == null ? null
             : new ImageBrush(picture) { ViewportUnits = BrushMappingMode.Absolute, Opacity = 0.65 };
         Root.Background = brush;
@@ -200,7 +195,6 @@ public partial class MainWindow : Window
         Discard(old);
     }
 
-    // the app keeps its own untouched copy of every picture, at the original resolution
     string Store(string path, string prefix)
     {
         try
@@ -218,7 +212,7 @@ public partial class MainWindow : Window
     }
     static void Discard(string path)
     {
-        if (Path.GetDirectoryName(path) != Library.Dir) return;   // never delete the user's originals
+        if (Path.GetDirectoryName(path) != Library.Dir) return; 
         try { File.Delete(path); }
         catch (Exception x) when (x is IOException or UnauthorizedAccessException) { }
     }
@@ -237,7 +231,6 @@ public partial class MainWindow : Window
         Discard(old);
     }
 
-    // panorama: the picture covers the window, and its spare width follows the scroll position
     void Pan()
     {
         if (brush == null || Root.ActualWidth == 0) return;
@@ -249,7 +242,6 @@ public partial class MainWindow : Window
         brush.Viewport = new Rect(-(bw - w) * t, -(bh - h) / 2, bw, bh);
     }
 
-    // Windows 8 style entrance: fast start, long soft landing
     void Slide(double from, double to, Action done = null)
     {
         var anim = new DoubleAnimation(from, to, TimeSpan.FromMilliseconds(400))
@@ -350,8 +342,7 @@ public partial class MainWindow : Window
         Describe(station);
     }
 
-    // internet radios describe themselves in their response headers
-    // titles come from the stream or the file; descriptions are only ever typed by the user
+    
     async void Describe(Station s)
     {
         try
@@ -381,11 +372,11 @@ public partial class MainWindow : Window
                     !v.First().StartsWith("Unspecified") ? v.First().Trim() : "";
                 title ??= Header("icy-name");
                 text = Header("icy-description");
-                // drop genre tags that an earlier version filled in as the description
+            
                 if (Header("icy-genre") is { Length: > 0 } genre && s.Description == genre) s.Description = "";
             }
             if (placeholder && !string.IsNullOrWhiteSpace(title)) s.Name = title;
-            // clear descriptions that earlier versions copied from the source
+        
             if (s.Description == text) s.Description = "";
             Save();
         }
